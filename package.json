@@ -1,0 +1,24 @@
+{
+  "name": "signature-collector",
+  "version": "1.0.0",
+  "description": "A web app to collect signatures with a modal preview",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "signature",
+    "canvas",
+    "modal"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "body-parser": "^1.20.2",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "express-session": "^1.19.0",
+    "sqlite3": "^5.1.6"
+  }
+}
