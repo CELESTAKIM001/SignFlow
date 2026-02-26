@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign Your Document - SignFlow</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+          Ubuntu, Cantarell, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        width: 100%;
+        max-width: 600px;
+        padding: 40px;
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+      }
+
+      h1 {
+        color: #333;
+        font-size: 24px;
+      }
+
+      .brand {
+        color: #667eea;
+        font-weight: 700;
+        font-size: 18px;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: #555;
+        font-weight: 500;
+        font-size: 14px;
+      }
+
+      input[type="text"],
+      input[type="email"] {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: border-color 0.3s;
+      }
+
+      input[type="text"]:focus,
+      input[type="email"]:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      .signature-section {
+        margin-bottom: 20px;
+      }
+
+      .signature-label {
+        display: block;
+        margin-bottom: 10px;
+        color: #555;
+        font-weight: 500;
+        font-size: 14px;
+      }
+
+      canvas {
+        border: 2px solid #ddd;
+        border-radius: 6px;
+        display: block;
+        background: white;
+        width: 100%;
+        cursor: crosshair;
+      }
+
+      .button-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 30px;
+      }
+
+      button {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .btn-preview {
+        background: #667eea;
+        color: white;
+      }
+
+      .btn-preview:hover {
+        background: #5568d3;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-clear {
+        background: #f0f0f0;
+        color: #333;
+      }
+
+      .btn-clear:hover {
+        background: #e0e0e0;
+      }
+
+      /* Modal */
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        animation: fadeIn 0.3s;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .modal-content {
+        background-color: white;
+        margin: 5% auto;
+        padding: 40px;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+        animation: slideIn 0.3s;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateY(-50px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .modal h2 {
+        color: #333;
+        margin-bottom: 20px;
+        font-size: 20px;
+      }
+
+      .preview-item {
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #eee;
+      }
+
+      .preview-item:last-child {
+        border-bottom: none;
+      }
+
+      .preview-label {
+        color: #999;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 5px;
+      }
+
+      .preview-value {
+        color: #333;
+        font-size: 16px;
+        font-weight: 500;
+      }
+
+      .preview-signature {
+        border: 2px solid #ddd;
+        border-radius: 6px;
+        margin-top: 10px;
+        background: white;
+      }
+
+      .modal-button-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 30px;
+      }
+
+      .btn-submit {
+        flex: 1;
+        background: #10b981;
+        color: white;
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .btn-submit:hover {
+        background: #059669;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+      }
+
+      .btn-cancel {
+        flex: 1;
+        background: #ef4444;
+        color: white;
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .btn-cancel:hover {
+        background: #dc2626;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(239, 68, 68, 0.4);
+      }
+
+      .success-message {
+        display: none;
+        background: #d1fae5;
+        color: #065f46;
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        border-left: 4px solid #10b981;
+      }
+
+      .download-info {
+        background: #fef3c7;
+        color: #92400e;
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 15px;
+        font-size: 14px;
+      }
+
+      .download-info.paid {
+        background: #d1fae5;
+        color: #065f46;
+      }
+
+      .error-message {
+        display: none;
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        border-left: 4px solid #ef4444;
+      }
+
+      .back-link {
+        color: #667eea;
+        text-decoration: none;
+        font-size: 14px;
+      }
+
+      .back-link:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <script>
+    // Disable right-click context menu
+    document.addEventListener('contextmenu', function(e) {
+      e.preventDefault();
+    }, false);
+    
+    // Disable text selection
+    document.addEventListener('selectstart', function(e) {
+      e.preventDefault();
+    }, false);
+    
+    // Disable copy
+    document.addEventListener('copy', function(e) {
+      e.preventDefault();
+    }, false);
+    
+    // Disable cut
+    document.addEventListener('cut', function(e) {
+      e.preventDefault();
+    }, false);
+    
+    // Disable paste
+    document.addEventListener('paste', function(e) {
+      e.preventDefault();
+    }, false);
+    
+    // Disable keyboard shortcuts for developer tools
+    document.addEventListener('keydown', function(e) {
+      if (e.keyCode === 123) {
+        e.preventDefault();
+      }
+      if (e.ctrlKey && e.shiftKey && e.keyCode === 73) {
+        e.preventDefault();
+      }
+      if (e.ctrlKey && e.shiftKey && e.keyCode === 74) {
+        e.preventDefault();
+      }
+      if (e.ctrlKey && e.keyCode === 85) {
+        e.preventDefault();
+      }
+      if (e.ctrlKey && e.keyCode === 83) {
+        e.preventDefault();
+      }
+      if (e.ctrlKey && e.keyCode === 80) {
+        e.preventDefault();
+      }
+      if (e.ctrlKey && e.shiftKey && e.keyCode === 67) {
+        e.preventDefault();
+      }
+    }, false);
+    
+    // Try to detect and block DevTools opening
+    setInterval(function() {
+      if (window.outerWidth - window.innerWidth > 160 || window.outerHeight - window.innerHeight > 160) {
+        document.body.style.display = 'none';
+        document.write('<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#667eea;color:white;font-family:sans-serif;"><h1>Developer tools detected. This site is protected.</h1></div>');
+      }
+    }, 1000);
+  </script>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>✍️ Sign Document</h1>
+        <a href="/" class="brand">← SignFlow</a>
+      </div>
+
+      <div class="success-message" id="successMessage">
+        <div id="successContent"></div>
+        <div id="downloadInfo" class="download-info"></div>
+        <button type="button" id="downloadBtn" style="display: none; background: #667eea; color: white; padding: 12px 24px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; margin-top: 10px;" onclick="downloadSignature()">
+          <i class="fas fa-download"></i> Download PNG
+        </button>
+      </div>
+      <div class="error-message" id="errorMessage"></div>
+
+      <form id="signatureForm">
+        <div class="form-group">
+          <label for="nameInput">Full Name *</label>
+          <input
+            type="text"
+            id="nameInput"
+            placeholder="Celesta Kim"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="emailInput">Email Address *</label>
+          <input
+            type="email"
+            id="emailInput"
+            placeholder="celestakim@example.com"
+            required
+          />
+        </div>
+
+        <div class="signature-section">
+          <span class="signature-label">Your Signature *</span>
+          <canvas
+            id="signatureCanvas"
+            width="560"
+            height="200"
+          ></canvas>
+        </div>
+
+        <div class="button-group">
+          <button type="button" class="btn-preview" id="previewBtn">
+            Preview & Confirm
+          </button>
+          <button type="button" class="btn-clear" id="clearBtn">Clear</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="previewModal">
+      <div class="modal-content">
+        <h2>Confirm Your Signature</h2>
+        <div class="preview-item">
+          <div class="preview-label">Name</div>
+          <div class="preview-value" id="previewName"></div>
+        </div>
+        <div class="preview-item">
+          <div class="preview-label">Email</div>
+          <div class="preview-value" id="previewEmail"></div>
+        </div>
+        <div class="preview-item">
+          <div class="preview-label">Signature</div>
+          <canvas
+            id="previewSignatureCanvas"
+            width="460"
+            height="150"
+            class="preview-signature"
+          ></canvas>
+        </div>
+        <div class="modal-button-group">
+          <button class="btn-cancel" id="cancelBtn">Cancel</button>
+          <button class="btn-submit" id="submitBtn">Submit</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+      let savedSignatureData = null;
+      let currentUserEmail = null;
+      let currentSignatureId = null;
+      
+      // Check download status on page load
+      async function checkDownloadStatus(email) {
+        try {
+          const response = await fetch('/api/download-status-user?email=' + encodeURIComponent(email));
+          if (response.ok) {
+            return await response.json();
+          }
+        } catch (e) {
+          console.error('Error checking download status:', e);
+        }
+        return null;
+      }
+      
+      // Download signature as PNG
+      async function downloadSignature() {
+        if (!currentUserEmail || !savedSignatureData) {
+          showError('Please sign first');
+          return;
+        }
+        
+        try {
+          // Try to record download first
+          const response = await fetch('/api/record-download-user', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: currentUserEmail })
+          });
+          
+          const data = await response.json();
+          
+          if (!response.ok) {
+            // Show upgrade modal
+            showUpgradeModal();
+            return;
+          }
+          
+          // Create image and download
+          const img = new Image();
+          img.onload = function() {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            
+            canvas.toBlob(function(blob) {
+              const url = window.URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'signature_' + currentUserEmail.split('@')[0] + '.png';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              window.URL.revokeObjectURL(url);
+              
+              // Update download info
+              checkAndShowDownloadStatus();
+              showSuccess('Signature downloaded successfully!');
+            }, 'image/png');
+          };
+          img.src = savedSignatureData;
+          
+        } catch (error) {
+          console.error('Download error:', error);
+          showError('Failed to download signature');
+        }
+      }
+      
+      // Show upgrade modal
+      function showUpgradeModal() {
+        const modal = document.createElement('div');
+        modal.id = 'upgradeModal';
+        modal.style.cssText = 'position:fixed;z-index:10000;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;';
+        modal.innerHTML = `
+          <div style="background:white;padding:40px;border-radius:16px;max-width:450px;width:90%;text-align:center;">
+            <div style="font-size:48px;margin-bottom:20px;">🔒</div>
+            <h2 style="color:#1f2937;margin-bottom:16px;">Daily Limit Reached</h2>
+            <p style="color:#6b7280;margin-bottom:24px;">You have already downloaded 1 signature today.</p>
+            
+            <div style="background:#fef3c7;border:2px solid #f59e0b;border-radius:12px;padding:20px;margin-bottom:24px;text-align:left;">
+              <h4 style="color:#92400e;margin-bottom:12px;">💳 Upgrade to Premium</h4>
+              <ol style="color:#78350f;font-size:13px;padding-left:20px;line-height:2;">
+                <li>Pay <strong>KSh 500</strong> to Till: <strong>8330682</strong></li>
+                <li>Send screenshot to <strong>celestakim018@gmail.com</strong></li>
+                <li>Get unlimited downloads!</li>
+              </ol>
+            </div>
+            
+            <button onclick="this.closest('#upgradeModal').remove()" style="padding:12px 24px;background:#6b7280;color:white;border:none;border-radius:8px;cursor:pointer;font-weight:500;">Close</button>
+          </div>
+        `;
+        document.body.appendChild(modal);
+      }
+      
+      // Check and show download status
+      async function checkAndShowDownloadStatus() {
+        if (!currentUserEmail) return;
+        
+        const downloadInfo = document.getElementById('downloadInfo');
+        const downloadBtn = document.getElementById('downloadBtn');
+        
+        try {
+          const response = await fetch('/api/download-status-user?email=' + encodeURIComponent(currentUserEmail));
+          const status = await response.json();
+          
+          if (status.isPaid) {
+            downloadInfo.className = 'download-info paid';
+            downloadInfo.innerHTML = '✅ <strong>Premium Account</strong> - Unlimited Downloads';
+            downloadBtn.style.display = 'inline-flex';
+          } else if (status.remaining > 0) {
+            downloadInfo.className = 'download-info';
+            downloadInfo.innerHTML = `📥 You have <strong>${status.remaining}</strong> download${status.remaining !== 1 ? 's' : ''} remaining today`;
+            downloadBtn.style.display = 'inline-flex';
+          } else {
+            downloadInfo.className = 'download-info';
+            downloadInfo.innerHTML = '⏰ Daily limit reached. Upgrade to get more downloads!';
+            downloadBtn.style.display = 'none';
+          }
+        } catch (e) {
+          console.error('Error:', e);
+        }
+      }
+      
+      // Show success message
+      function showSuccess(message) {
+        const successDiv = document.getElementById('successMessage');
+        const successContent = document.getElementById('successContent');
+        successContent.innerHTML = '✅ ' + message;
+        successDiv.style.display = 'block';
+        
+        // Check download status
+        checkAndShowDownloadStatus();
+      }
+      
+      // Show error message
+      function showError(message) {
+        const errorDiv = document.getElementById('errorMessage');
+        errorDiv.textContent = message;
+        errorDiv.style.display = 'block';
+        setTimeout(() => {
+          errorDiv.style.display = 'none';
+        }, 5000);
+      }
+      
+      // Override app.js submit to save email
+      const originalSubmit = window.submitSignature;
+      if (originalSubmit) {
+        window.submitSignature = async function(name, email, signatureData) {
+          currentUserEmail = email;
+          savedSignatureData = signatureData;
+          return originalSubmit(name, email, signatureData);
+        };
+      }
+    </script>
+  </body>
+</html>

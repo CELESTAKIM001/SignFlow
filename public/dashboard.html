@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Business Dashboard - Signature Manager</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --secondary: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --dark: #1f2937;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --white: #ffffff;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--gray-50);
+      min-height: 100vh;
+      color: var(--dark);
+    }
+
+    /* Layout */
+    .dashboard {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: var(--white);
+      border-right: 1px solid var(--gray-200);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      height: 100vh;
+      z-index: 100;
+    }
+
+    .sidebar-header {
+      padding: 24px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 18px;
+    }
+
+    .sidebar-nav {
+      padding: 16px 12px;
+      flex: 1;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      color: var(--gray-600);
+      text-decoration: none;
+      font-weight: 500;
+      margin-bottom: 4px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .nav-item:hover {
+      background: var(--gray-50);
+      color: var(--dark);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+    }
+
+    .nav-item i {
+      width: 20px;
+      text-align: center;
+    }
+
+    .sidebar-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--gray-100);
+    }
+
+    .nav-item.logout {
+      color: var(--danger);
+    }
+
+    .nav-item.logout:hover {
+      background: #fef2f2;
+      color: var(--danger);
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      margin-left: 260px;
+      padding: 32px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 32px;
+      gap: 20px;
+    }
+
+    .header-title h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    .header-title p {
+      color: var(--gray-500);
+      margin-top: 4px;
+    }
+
+    #downloadStatusContainer {
+      margin-bottom: 16px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 500;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-secondary {
+      background: var(--white);
+      color: var(--dark);
+      border: 1px solid var(--gray-200);
+    }
+
+    .btn-secondary:hover {
+      background: var(--gray-50);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+      border: none;
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 16px;
+    }
+
+    .stat-icon.primary {
+      background: #eef2ff;
+      color: var(--primary);
+    }
+
+    .stat-icon.success {
+      background: #d1fae5;
+      color: var(--secondary);
+    }
+
+    .stat-icon.warning {
+      background: #fef3c7;
+      color: var(--warning);
+    }
+
+    .stat-icon.danger {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--dark);
+      line-height: 1;
+    }
+
+    .stat-label {
+      color: var(--gray-500);
+      font-size: 14px;
+      margin-top: 8px;
+    }
+
+    .stat-change {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      margin-top: 8px;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .stat-change.positive {
+      background: #d1fae5;
+      color: var(--secondary);
+    }
+
+    .stat-change.negative {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    /* Content Grid */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--dark);
+    }
+
+    .card-body {
+      padding: 24px;
+    }
+
+    /* Table */
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gray-500);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: var(--gray-50);
+    }
+
+    td {
+      padding: 16px;
+      border-bottom: 1px solid var(--gray-100);
+      font-size: 14px;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: var(--gray-50);
+    }
+
+    .signature-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .signature-preview {
+      width: 80px;
+      height: 32px;
+      border: 1px solid var(--gray-200);
+      border-radius: 4px;
+      background: var(--gray-50);
+      object-fit: contain;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .badge-success {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .badge-warning {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    /* Activity List */
+    .activity-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .activity-item {
+      display: flex;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .activity-item:last-child {
+      border-bottom: none;
+    }
+
+    .activity-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .activity-content {
+      flex: 1;
+    }
+
+    .activity-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--dark);
+    }
+
+    .activity-time {
+      font-size: 12px;
+      color: var(--gray-500);
+      margin-top: 4px;
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .quick-action {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 20px;
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--white);
+    }
+
+    .quick-action:hover {
+      border-color: var(--primary);
+      background: #f5f3ff;
+    }
+
+    .quick-action i {
+      font-size: 24px;
+      color: var(--primary);
+    }
+
+    .quick-action span {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--dark);
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      animation: fadeIn 0.3s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-content {
+      background-color: white;
+      margin: 5% auto;
+      padding: 32px;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 600px;
+      box-shadow: var(--shadow-lg);
+      animation: slideIn 0.3s;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateY(-30px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--dark);
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: none;
+      background: var(--gray-100);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: var(--gray-500);
+      transition: all 0.2s;
+    }
+
+    .modal-close:hover {
+      background: var(--gray-200);
+      color: var(--dark);
+    }
+
+    .signature-detail {
+      border: 2px solid var(--gray-200);
+      border-radius: 8px;
+      padding: 20px;
+      background: var(--gray-50);
+      margin: 20px 0;
+    }
+
+    .signature-detail img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .detail-label {
+      color: var(--gray-500);
+      font-size: 14px;
+    }
+
+    .detail-value {
+      color: var(--dark);
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .empty-state i {
+      font-size: 64px;
+      color: var(--gray-300);
+      margin-bottom: 16px;
+    }
+
+    .empty-state h3 {
+      font-size: 18px;
+      color: var(--dark);
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      color: var(--gray-500);
+      font-size: 14px;
+    }
+
+    /* Loading */
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--gray-200);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 16px 24px;
+      border-radius: 8px;
+      color: white;
+      font-weight: 500;
+      display: none;
+      animation: slideInRight 0.3s;
+      z-index: 2000;
+    }
+
+    .toast.success {
+      background: var(--secondary);
+    }
+
+    .toast.error {
+      background: var(--danger);
+    }
+
+    @keyframes slideInRight {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        display: none;
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding: 16px;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+
+      .header-actions {
+        width: 100%;
+      }
+
+      .btn {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<script>
+  // Disable right-click context menu
+  document.addEventListener('contextmenu', function(e) {
+    e.preventDefault();
+  }, false);
+  
+  // Disable text selection
+  document.addEventListener('selectstart', function(e) {
+    e.preventDefault();
+  }, false);
+  
+  // Disable copy
+  document.addEventListener('copy', function(e) {
+    e.preventDefault();
+  }, false);
+  
+  // Disable cut
+  document.addEventListener('cut', function(e) {
+    e.preventDefault();
+  }, false);
+  
+  // Disable paste
+  document.addEventListener('paste', function(e) {
+    e.preventDefault();
+  }, false);
+  
+  // Disable keyboard shortcuts for developer tools
+  document.addEventListener('keydown', function(e) {
+    if (e.keyCode === 123) { e.preventDefault(); }
+    if (e.ctrlKey && e.shiftKey && e.keyCode === 73) { e.preventDefault(); }
+    if (e.ctrlKey && e.shiftKey && e.keyCode === 74) { e.preventDefault(); }
+    if (e.ctrlKey && e.keyCode === 85) { e.preventDefault(); }
+    if (e.ctrlKey && e.keyCode === 83) { e.preventDefault(); }
+    if (e.ctrlKey && e.keyCode === 80) { e.preventDefault(); }
+    if (e.ctrlKey && e.shiftKey && e.keyCode === 67) { e.preventDefault(); }
+  }, false);
+  
+  // Detect DevTools
+  setInterval(function() {
+    if (window.outerWidth - window.innerWidth > 160 || window.outerHeight - window.innerHeight > 160) {
+      document.body.style.display = 'none';
+      document.write('<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#4f46e5;color:white;font-family:sans-serif;"><h1>Developer tools detected. This site is protected.</h1></div>');
+    }
+  }, 1000);
+</script>
+<body>
+  <div class="dashboard">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <div class="logo-icon">
+            <i class="fas fa-file-signature"></i>
+          </div>
+          <span>SignFlow</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a class="nav-item active" onclick="switchView('overview')">
+          <i class="fas fa-th-large"></i>
+          <span>Overview</span>
+        </a>
+        <a class="nav-item" onclick="switchView('signatures')">
+          <i class="fas fa-pen-fancy"></i>
+          <span>Signatures</span>
+        </a>
+        <a class="nav-item" onclick="switchView('analytics')">
+          <i class="fas fa-chart-line"></i>
+          <span>Analytics</span>
+        </a>
+        <a class="nav-item" onclick="switchView('settings')">
+          <i class="fas fa-cog"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="/" class="nav-item logout">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Back to App</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="header">
+        <div>
+          <div class="header-title">
+            <h1>Admin Dashboard</h1>
+          <div id="downloadStatusContainer" style="margin-top: 16px;"></div>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-secondary" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i>
+            Logout
+          </button>
+          <button class="btn btn-secondary" onclick="refreshData()">
+            <i class="fas fa-sync-alt"></i>
+            Refresh
+          </button>
+          <button class="btn btn-primary" onclick="exportData()">
+            <i class="fas fa-download"></i>
+            Export
+          </button>
+        </div>
+      </header>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon primary">
+            <i class="fas fa-pen-fancy"></i>
+          </div>
+          <div class="stat-value" id="totalSignatures">0</div>
+          <div class="stat-label">Total Signatures</div>
+          <div class="stat-change positive">
+            <i class="fas fa-arrow-up"></i>
+            <span>+12% from last month</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon success">
+            <i class="fas fa-calendar-check"></i>
+          </div>
+          <div class="stat-value" id="todaySignatures">0</div>
+          <div class="stat-label">Today's Signatures</div>
+          <div class="stat-change positive">
+            <i class="fas fa-arrow-up"></i>
+            <span>+5% from yesterday</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon warning">
+            <i class="fas fa-envelope"></i>
+          </div>
+          <div class="stat-value" id="uniqueEmails">0</div>
+          <div class="stat-label">Unique Emails</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon danger">
+            <i class="fas fa-clock"></i>
+          </div>
+          <div class="stat-value" id="recentSignatures">0</div>
+          <div class="stat-label">This Week</div>
+        </div>
+      </div>
+
+      <!-- Content Grid -->
+      <div class="content-grid">
+        <!-- Signatures Table -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Recent Signatures</h2>
+            <button class="btn btn-secondary" onclick="loadSignatures()">
+              <i class="fas fa-eye"></i>
+              View All
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="table-container">
+              <table id="signaturesTable">
+                <thead>
+                  <tr>
+                    <th>Signer</th>
+                    <th>Email</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="signaturesBody">
+                  <tr>
+                    <td colspan="4">
+                      <div class="loading">
+                        <div class="spinner"></div>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity & Quick Actions -->
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+          <!-- Quick Actions -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Quick Actions</h2>
+            </div>
+            <div class="card-body">
+              <div class="quick-actions">
+                <div class="quick-action" onclick="openNewSignature()">
+                  <i class="fas fa-plus-circle"></i>
+                  <span>New Signature</span>
+                </div>
+                <div class="quick-action" onclick="exportData()">
+                  <i class="fas fa-file-export"></i>
+                  <span>Export Data</span>
+                </div>
+                <div class="quick-action" onclick="refreshData()">
+                  <i class="fas fa-sync"></i>
+                  <span>Refresh</span>
+                </div>
+                <div class="quick-action" onclick="switchView('analytics')">
+                  <i class="fas fa-chart-pie"></i>
+                  <span>Analytics</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Activity -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Recent Activity</h2>
+            </div>
+            <div class="card-body">
+              <div class="activity-list" id="activityList">
+                <div class="empty-state">
+                  <i class="fas fa-inbox"></i>
+                  <h3>No recent activity</h3>
+                  <p>Signatures will appear here</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Signature Detail Modal -->
+  <div class="modal" id="signatureModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">Signature Details</h2>
+        <button class="modal-close" onclick="closeModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div id="signatureDetails">
+        <div class="detail-row">
+          <span class="detail-label">Name</span>
+          <span class="detail-value" id="detailName">-</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Email</span>
+          <span class="detail-value" id="detailEmail">-</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Date Created</span>
+          <span class="detail-value" id="detailDate">-</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Signature ID</span>
+          <span class="detail-value" id="detailId">-</span>
+        </div>
+        <div class="signature-detail">
+          <img id="detailSignature" src="" alt="Signature">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>

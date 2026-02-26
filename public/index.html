@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SignFlow - Digital Consent & Waiver Management</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --secondary: #10b981;
+      --dark: #1f2937;
+      --light: #f9fafb;
+      --gray: #6b7280;
+      --white: #ffffff;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.6;
+      color: var(--dark);
+      background: var(--white);
+    }
+
+    /* Navigation */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 5%;
+      position: fixed;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      z-index: 1000;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--primary);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 20px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--gray);
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .nav-cta {
+      background: var(--primary);
+      color: white !important;
+      padding: 10px 24px;
+      border-radius: 8px;
+      transition: background 0.3s !important;
+    }
+
+    .nav-cta:hover {
+      background: var(--primary-dark) !important;
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 120px 5% 80px;
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    }
+
+    .hero-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .hero-text h1 {
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 24px;
+      color: var(--dark);
+    }
+
+    .hero-text h1 span {
+      color: var(--primary);
+    }
+
+    .hero-text p {
+      font-size: 20px;
+      color: var(--gray);
+      margin-bottom: 32px;
+      max-width: 500px;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      padding: 16px 32px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(79, 70, 229, 0.3);
+    }
+
+    .btn-secondary {
+      background: white;
+      color: var(--dark);
+      padding: 16px 32px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s;
+      border: 2px solid #e5e7eb;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 40px;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: var(--gray);
+    }
+
+    /* Hero Visual */
+    .hero-visual {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+      padding: 30px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-visual::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+    }
+
+    .mockup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .mockup-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mockup-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .mockup-dot.red { background: #ef4444; }
+    .mockup-dot.yellow { background: #f59e0b; }
+    .mockup-dot.green { background: #10b981; }
+
+    .mockup-form {
+      background: #f9fafb;
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .mockup-input {
+      height: 40px;
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    .mockup-canvas {
+      height: 120px;
+      background: white;
+      border: 2px dashed #d1d5db;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gray);
+      font-size: 14px;
+    }
+
+    .mockup-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .mockup-btn {
+      flex: 1;
+      height: 36px;
+      border-radius: 6px;
+    }
+
+    .mockup-btn.primary { background: var(--primary); }
+    .mockup-btn.secondary { background: #e5e7eb; }
+
+    /* Features Section */
+    .features {
+      padding: 100px 5%;
+      background: white;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 60px;
+    }
+
+    .section-header h2 {
+      font-size: 40px;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .section-header p {
+      font-size: 18px;
+      color: var(--gray);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .feature-card {
+      padding: 32px;
+      border-radius: 16px;
+      background: #f9fafb;
+      transition: all 0.3s;
+      border: 1px solid #f3f4f6;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .feature-icon {
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(135deg, var(--primary), #818cf8);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 20px;
+    }
+
+    .feature-card h3 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .feature-card p {
+      color: var(--gray);
+      font-size: 15px;
+    }
+
+    /* Use Cases Section */
+    .use-cases {
+      padding: 100px 5%;
+      background: linear-gradient(180deg, #f9fafb 0%, white 100%);
+    }
+
+    .use-cases-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .use-case-card {
+      background: white;
+      border-radius: 16px;
+      padding: 28px;
+      text-align: center;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .use-case-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .use-case-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    .use-case-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .use-case-card p {
+      font-size: 14px;
+      color: var(--gray);
+    }
+
+    /* ROI Section */
+    .roi {
+      padding: 100px 5%;
+      background: var(--dark);
+      color: white;
+    }
+
+    .roi-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .roi-text h2 {
+      font-size: 40px;
+      font-weight: 800;
+      margin-bottom: 24px;
+    }
+
+    .roi-text h2 span {
+      color: var(--secondary);
+    }
+
+    .roi-text p {
+      font-size: 18px;
+      color: #9ca3af;
+      margin-bottom: 32px;
+    }
+
+    .roi-list {
+      list-style: none;
+    }
+
+    .roi-list li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      font-size: 16px;
+    }
+
+    .roi-list li::before {
+      content: '✓';
+      width: 24px;
+      height: 24px;
+      background: var(--secondary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .roi-visual {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 40px;
+    }
+
+    .roi-card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .roi-card-label {
+      color: var(--gray);
+      font-size: 14px;
+    }
+
+    .roi-card-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--secondary);
+    }
+
+    /* Pricing Section */
+    .pricing {
+      padding: 100px 5%;
+      background: white;
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .pricing-card {
+      border-radius: 20px;
+      padding: 32px;
+      background: white;
+      border: 2px solid #e5e7eb;
+      transition: all 0.3s;
+      position: relative;
+    }
+
+    .pricing-card.featured {
+      border-color: var(--primary);
+      transform: scale(1.05);
+      box-shadow: 0 20px 40px rgba(79, 70, 229, 0.15);
+    }
+
+    .pricing-card.featured::before {
+      content: 'Most Popular';
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary);
+      color: white;
+      padding: 4px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .pricing-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .pricing-card.featured:hover {
+      transform: scale(1.05) translateY(-5px);
+    }
+
+    .pricing-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--gray);
+      margin-bottom: 8px;
+    }
+
+    .pricing-price {
+      font-size: 40px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .pricing-price span {
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--gray);
+    }
+
+    .pricing-description {
+      font-size: 14px;
+      color: var(--gray);
+      margin-bottom: 24px;
+    }
+
+    .pricing-features {
+      list-style: none;
+      margin-bottom: 32px;
+    }
+
+    .pricing-features li {
+      padding: 8px 0;
+      font-size: 14px;
+      color: var(--dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pricing-features li::before {
+      content: '✓';
+      color: var(--secondary);
+      font-weight: bold;
+    }
+
+    .pricing-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: none;
+    }
+
+    .pricing-card.featured .pricing-btn {
+      background: var(--primary);
+      color: white;
+    }
+
+    .pricing-card:not(.featured) .pricing-btn {
+      background: #f3f4f6;
+      color: var(--dark);
+    }
+
+    .pricing-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    /* CTA Section */
+    .cta {
+      padding: 100px 5%;
+      background: linear-gradient(135deg, var(--primary), #818cf8);
+      text-align: center;
+    }
+
+    .cta h2 {
+      font-size: 48px;
+      font-weight: 800;
+      color: white;
+      margin-bottom: 16px;
+    }
+
+    .cta p {
+      font-size: 20px;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 32px;
+    }
+
+    .cta .btn-primary {
+      background: white;
+      color: var(--primary);
+    }
+
+    .cta .btn-primary:hover {
+      background: #f9fafb;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Footer */
+    footer {
+      padding: 40px 5%;
+      background: var(--dark);
+      color: #9ca3af;
+      text-align: center;
+    }
+
+    footer p {
+      font-size: 14px;
+    }
+
+    /* Mobile Responsiveness */
+    @media (max-width: 1024px) {
+      .hero-content {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .hero-text h1 {
+        font-size: 40px;
+      }
+
+      .hero-text p {
+        margin: 0 auto 32px;
+      }
+
+      .hero-buttons {
+        justify-content: center;
+      }
+
+      .hero-stats {
+        justify-content: center;
+      }
+
+      .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .use-cases-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .pricing-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .roi-content {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none;
+      }
+
+      .hero-text h1 {
+        font-size: 32px;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .use-cases-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .pricing-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .pricing-card.featured {
+        transform: none;
+      }
+
+      .pricing-card.featured:hover {
+        transform: translateY(-5px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav>
+    <div class="logo">
+      <div class="logo-icon">✍️</div>
+      SignFlow
+    </div>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#use-cases">Industries</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="/sign" class="nav-cta">Get Started</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-text">
+        <h1>Collect Digital Signatures <span>In Seconds</span></h1>
+        <p>The modern solution for collecting legally-binding signatures, consents, and waivers. Perfect for gyms, events, healthcare, and more.</p>
+        <div class="hero-buttons">
+          <a href="/sign" class="btn-primary">Start Free Trial →</a>
+          <a href="#features" class="btn-secondary">See Features</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat">
+            <div class="stat-number">10K+</div>
+            <div class="stat-label">Signatures Collected</div>
+          </div>
+          <div class="stat">
+            <div class="stat-number">500+</div>
+            <div class="stat-label">Businesses</div>
+          </div>
+          <div class="stat">
+            <div class="stat-number">99.9%</div>
+            <div class="stat-label">Uptime</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="mockup-header">
+          <div class="mockup-dots">
+            <div class="mockup-dot red"></div>
+            <div class="mockup-dot yellow"></div>
+            <div class="mockup-dot green"></div>
+          </div>
+          <span style="color: var(--gray); font-size: 14px;">SignFlow - New Waiver</span>
+        </div>
+        <div class="mockup-form">
+          <div class="mockup-input" style="width: 45%;"></div>
+          <div class="mockup-input" style="width: 70%;"></div>
+          <div class="mockup-canvas">
+            ✍️ Sign here
+          </div>
+          <div class="mockup-buttons">
+            <div class="mockup-btn primary"></div>
+            <div class="mockup-btn secondary"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features" id="features">
+    <div class="section-header">
+      <h2>Everything You Need to Collect Signatures</h2>
+      <p>Powerful features that make digital signature collection effortless and legally compliant.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Instant Setup</h3>
+        <p>Get started in 2 minutes. Embed signature forms directly on your website with a simple link or iframe.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📱</div>
+        <h3>Mobile Responsive</h3>
+        <p>Works seamlessly on any device - desktop, tablet, or mobile. Touch-optimized signature canvas.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💾</div>
+        <h3>Secure Storage</h3>
+        <p>All signatures are encrypted and stored securely in the cloud. GDPR and HIPAA compliant.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Analytics Dashboard</h3>
+        <p>Track signature counts, completion rates, and trends with beautiful, real-time analytics.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📄</div>
+        <h3>PDF Export</h3>
+        <p>Download signed documents as PDF with embedded signatures for legal records and compliance.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔗</div>
+        <h3>Webhooks & API</h3>
+        <p>Integrate with your existing tools via webhooks or REST API. Connect to CRM, automation, and more.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Use Cases Section -->
+  <section class="use-cases" id="use-cases">
+    <div class="section-header">
+      <h2>Built for Every Industry</h2>
+      <p>Versatile solution trusted by businesses across multiple sectors.</p>
+    </div>
+    <div class="use-cases-grid">
+      <div class="use-case-card">
+        <div class="use-case-icon">🏋️</div>
+        <h3>Fitness & Gyms</h3>
+        <p>Waivers, liability forms, membership agreements</p>
+      </div>
+      <div class="use-case-card">
+        <div class="use-case-icon">🎪</div>
+        <h3>Events & Conferences</h3>
+        <p>Attendee registration, speaker agreements</p>
+      </div>
+      <div class="use-case-card">
+        <div class="use-case-icon">🏥</div>
+        <h3>Healthcare</h3>
+        <p>Patient consent, HIPAA acknowledgments</p>
+      </div>
+      <div class="use-case-card">
+        <div class="use-case-icon">🏠</div>
+        <h3>Real Estate</h3>
+        <p>Property waivers, offer agreements</p>
+      </div>
+      <div class="use-case-card">
+        <div class="use-case-icon">🎓</div>
+        <h3>Education</h3>
+        <p>Field trips, enrollment forms, permissions</p>
+      </div>
+      <div class="use-case-card">
+        <div class="use-case-icon">💼</div>
+        <h3>HR & Contracts</h3>
+        <p>Employee onboarding, NDAs, offers</p>
+      </div>
+      <div class="use-case-card">
+        <div class="use-case-icon">🚗</div>
+        <h3>Automotive</h3>
+        <p>Test drive waivers, service agreements</p>
+      </div>
+      <div class="use-case-card">
+        <div class="use-case-icon">🐾</div>
+        <h3>Pet Services</h3>
+        <p>Boarding agreements, vet consents</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROI Section -->
+  <section class="roi">
+    <div class="roi-content">
+      <div class="roi-text">
+        <h2>Save Time & <span>Reduce Costs</span></h2>
+        <p>Switch from paper to digital and see the difference in your bottom line.</p>
+        <ul class="roi-list">
+          <li>Eliminate printing, scanning, and filing costs</li>
+          <li>Reduce administrative time by 80%</li>
+          <li>Never lose a document again</li>
+          <li>Process signatures 24/7, even when closed</li>
+          <li>Go green - reduce paper waste</li>
+        </ul>
+      </div>
+      <div class="roi-visual">
+        <div class="roi-card">
+          <div>
+            <div class="roi-card-label">Paper Forms Cost</div>
+            <div style="font-size: 12px; color: #6b7280;">Per document</div>
+          </div>
+          <div class="roi-card-value">$2.50</div>
+        </div>
+        <div class="roi-card">
+          <div>
+            <div class="roi-card-label">Digital Forms Cost</div>
+            <div style="font-size: 12px; color: #6b7280;">Per document</div>
+          </div>
+          <div class="roi-card-value" style="color: var(--primary);">$0.05</div>
+        </div>
+        <div class="roi-card">
+          <div>
+            <div class="roi-card-label">Time to Process</div>
+            <div style="font-size: 12px; color: #6b7280;">Per signature</div>
+          </div>
+          <div class="roi-card-value">5 min → 30 sec</div>
+        </div>
+        <div class="roi-card" style="background: var(--secondary);">
+          <div>
+            <div class="roi-card-label" style="color: white;">Monthly Savings</div>
+            <div style="font-size: 12px; color: rgba(255,255,255,0.8);">For 500 signatures/month</div>
+          </div>
+          <div class="roi-card-value" style="color: white;">$1,225</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section class="pricing" id="pricing">
+    <div class="section-header">
+      <h2>Simple, Transparent Pricing</h2>
+      <p>Start free and scale as you grow. No hidden fees.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div class="pricing-name">Free</div>
+        <div class="pricing-price">$0<span>/mo</span></div>
+        <div class="pricing-description">Perfect for getting started</div>
+        <ul class="pricing-features">
+          <li>50 signatures/month</li>
+          <li>Basic analytics</li>
+          <li>Email support</li>
+          <li>Mobile responsive</li>
+        </ul>
+        <a href="/sign" class="pricing-btn">Start Free</a>
+      </div>
+      <div class="pricing-card featured">
+        <div class="pricing-name">Starter</div>
+        <div class="pricing-price">$29<span>/mo</span></div>
+        <div class="pricing-description">For small businesses</div>
+        <ul class="pricing-features">
+          <li>500 signatures/month</li>
+          <li>PDF export</li>
+          <li>Email notifications</li>
+          <li>Priority support</li>
+          <li>Custom branding</li>
+        </ul>
+        <a href="/sign" class="pricing-btn">Get Started</a>
+      </div>
+      <div class="pricing-card">
+        <div class="pricing-name">Pro</div>
+        <div class="pricing-price">$99<span>/mo</span></div>
+        <div class="pricing-description">For growing teams</div>
+        <ul class="pricing-features">
+          <li>Unlimited signatures</li>
+          <li>Webhooks & API</li>
+          <li>Advanced analytics</li>
+          <li>Multiple templates</li>
+          <li>Team collaboration</li>
+        </ul>
+        <a href="/sign" class="pricing-btn">Go Pro</a>
+      </div>
+      <div class="pricing-card">
+        <div class="pricing-name">Enterprise</div>
+        <div class="pricing-price">Custom</div>
+        <div class="pricing-description">For large organizations</div>
+        <ul class="pricing-features">
+          <li>Everything in Pro</li>
+          <li>White-label solution</li>
+          <li>Dedicated support</li>
+          <li>SLA guarantee</li>
+          <li>Custom integrations</li>
+        </ul>
+        <a href="/sign" class="pricing-btn">Contact Sales</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta" id="cta">
+    <h2>Ready to Go Digital?</h2>
+    <p>Start collecting signatures in minutes. No credit card required.</p>
+    <a href="/sign" class="btn-primary">Start Free Trial →</a>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2026 SignFlow. All rights reserved. Built with ❤️ for businesses everywhere.</p>
+  </footer>
+
+  <script>
+    // Smooth scroll for navigation links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({
+            behavior: 'smooth'
+          });
+        }
+      });
+    });
+
+    // Add navbar background on scroll
+    window.addEventListener('scroll', () => {
+      const nav = document.querySelector('nav');
+      if (window.scrollY > 50) {
+        nav.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.1)';
+      } else {
+        nav.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.1)';
+      }
+    });
+  </script>
+</body>
+</html>
