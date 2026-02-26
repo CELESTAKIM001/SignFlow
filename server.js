@@ -21,11 +21,16 @@ const MAX_LOGIN_ATTEMPTS = 5;
 app.use(bodyParser.json({ limit: "50mb" }));
 
 // Session middleware - MUST come before routes that use sessions
+const isProduction = process.env.NODE_ENV === 'production';
 app.use(session({
-  secret: "signflow-admin-secret-key",
+  secret: process.env.SESSION_SECRET || "signflow-admin-secret-key",
   resave: false,
   saveUninitialized: true,
-  cookie: { secure: false, maxAge: 24 * 60 * 60 * 1000 } // 24 hours
+  cookie: { 
+    secure: isProduction, // true for HTTPS in production
+    maxAge: 24 * 60 * 60 * 1000, // 24 hours
+    sameSite: 'lax'
+  }
 }));
 
 // Custom routes (must come before express.static)
