@@ -20,6 +20,14 @@ const MAX_LOGIN_ATTEMPTS = 5;
 // Middleware
 app.use(bodyParser.json({ limit: "50mb" }));
 
+// Session middleware - MUST come before routes that use sessions
+app.use(session({
+  secret: "signflow-admin-secret-key",
+  resave: false,
+  saveUninitialized: true,
+  cookie: { secure: false, maxAge: 24 * 60 * 60 * 1000 } // 24 hours
+}));
+
 // Custom routes (must come before express.static)
 // Landing page - marketing site
 app.get("/", (req, res) => {
@@ -52,14 +60,6 @@ app.get("/admin", (req, res) => {
 
 // Static files
 app.use(express.static("public"));
-
-// Session middleware
-app.use(session({
-  secret: "signflow-admin-secret-key",
-  resave: false,
-  saveUninitialized: true,
-  cookie: { secure: false, maxAge: 24 * 60 * 60 * 1000 } // 24 hours
-}));
 
 // Initialize SQLite Database
 const db = new sqlite3.Database("./signatures.db", (err) => {
