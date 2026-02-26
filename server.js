@@ -8,15 +8,6 @@ require("dotenv").config();
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Admin credentials from environment variables
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "celestakim018@gmail.com";
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "qwertyuiopasdfghjklzxcvbnm";
-
-// Rate limiting store (in-memory for demo, use Redis in production)
-const loginAttempts = new Map();
-const RATE_LIMIT_WINDOW = 15 * 60 * 1000; // 15 minutes
-const MAX_LOGIN_ATTEMPTS = 5;
-
 // Middleware
 app.use(bodyParser.json({ limit: "50mb" }));
 
@@ -51,15 +42,6 @@ app.get("/sign", (req, res) => {
 
 // Dashboard page
 app.get("/dashboard", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "dashboard.html"));
-});
-
-// Admin page (same as dashboard)
-app.get("/admin", (req, res) => {
-  // Check for admin session
-  if (!req.session || !req.session.isAdmin) {
-    return res.sendFile(path.join(__dirname, "public", "login.html"));
-  }
   res.sendFile(path.join(__dirname, "public", "dashboard.html"));
 });
 
@@ -266,109 +248,6 @@ app.get("/dashboard", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "dashboard.html"));
 });
 
-// Admin page (same as dashboard)
-app.get("/admin", (req, res) => {
-  // Check for admin session
-  if (!req.session || !req.session.isAdmin) {
-    return res.sendFile(path.join(__dirname, "public", "login.html"));
-  }
-  res.sendFile(path.join(__dirname, "public", "dashboard.html"));
-});
-
-// Admin login with rate limiting
-app.post("/api/admin-login", (req, res) => {
-  const { email, password } = req.body;
-  
-  // Check rate limit
-  const clientIP = req.ip || req.connection.remoteAddress;
-  const now = Date.now();
-  const attempts = loginAttempts.get(clientIP) || { count: 0, firstAttempt: now };
-  
-  // Reset if outside window
-  if (now - attempts.firstAttempt > RATE_LIMIT_WINDOW) {
-    attempts.count = 0;
-    attempts.firstAttempt = now;
-  }
-  
-  // Check if rate limited
-  if (attempts.count >= MAX_LOGIN_ATTEMPTS) {
-    const retryAfter = Math.ceil((RATE_LIMIT_WINDOW - (now - attempts.firstAttempt)) / 1000);
-    return res.status(429).json({ 
-      error: "Too many login attempts. Please try again later.",
-      retryAfter 
-    });
-  }
-  
-  attempts.count++;
-  loginAttempts.set(clientIP, attempts);
-  
-  // Check stored password in database, fallback to env var
-  db.get("SELECT password FROM admin_settings WHERE id = 1", (err, row) => {
-    const storedPassword = row ? row.password : ADMIN_PASSWORD;
-    
-    if (email === ADMIN_EMAIL && password === storedPassword) {
-      req.session = req.session || {};
-      req.session.isAdmin = true;
-      // Reset attempts on successful login
-      loginAttempts.delete(clientIP);
-      res.json({ success: true, redirect: "/admin" });
-    } else {
-      res.status(401).json({ error: "Invalid credentials" });
-    }
-  });
-});
-
-// Change admin password
-app.post("/api/change-password", (req, res) => {
-  // Check if admin is logged in
-  if (!req.session || !req.session.isAdmin) {
-    return res.status(401).json({ error: "Unauthorized" });
-  }
-  
-  const { currentPassword, newPassword, confirmPassword } = req.body;
-  
-  // Validate input
-  if (!currentPassword || !newPassword || !confirmPassword) {
-    return res.status(400).json({ error: "All fields are required" });
-  }
-  
-  if (newPassword !== confirmPassword) {
-    return res.status(400).json({ error: "New passwords do not match" });
-  }
-  
-  if (newPassword.length < 6) {
-    return res.status(400).json({ error: "Password must be at least 6 characters" });
-  }
-  
-  // Verify current password
-  db.get("SELECT password FROM admin_settings WHERE id = 1", (err, row) => {
-    const storedPassword = row ? row.password : ADMIN_PASSWORD;
-    
-    if (currentPassword !== storedPassword) {
-      return res.status(400).json({ error: "Current password is incorrect" });
-    }
-    
-    // Update password
-    db.run("UPDATE admin_settings SET password = ? WHERE id = 1", [newPassword], (err) => {
-      if (err) {
-        return res.status(500).json({ error: "Failed to update password" });
-      }
-      res.json({ success: true, message: "Password changed successfully" });
-    });
-  });
-});
-
-// Admin logout
-app.post("/api/admin-logout", (req, res) => {
-  req.session = null;
-  res.json({ success: true });
-});
-
-// Check admin auth status
-app.get("/api/admin-status", (req, res) => {
-  res.json({ isAdmin: req.session && req.session.isAdmin });
-});
-
 // Get user's download status
 app.get("/api/download-status", (req, res) => {
   const userEmail = req.session.userEmail || 'free-user';
@@ -537,22 +416,6 @@ app.post("/api/record-download-user", (req, res) => {
       }
       
       res.json({ success: true, message: "Download recorded" });
-    }
-  );
-});
-
-// Get all users download info (admin only)
-app.get("/api/admin-users", (req, res) => {
-  if (!req.session || !req.session.isAdmin) {
-    return res.status(401).json({ error: "Unauthorized" });
-  }
-  
-  db.all("SELECT user_email, download_date, download_count, is_paid FROM daily_downloads ORDER BY download_date DESC",
-    (err, rows) => {
-      if (err) {
-        return res.status(500).json({ error: "Failed to fetch users" });
-      }
-      res.json(rows);
     }
   );
 });
